@@ -10,10 +10,10 @@
  * 노크와 GPIO 19를 공유하지만 OC_SelectKey / OC_SelectInput으로 구분한다. */
 #define FINISH_SWITCH_PIN 19
 
-/* 실물 확인: 노크 감지 0, 밝으면 0, 자석을 가까이 대면 0. */
+/* 감지 기준: 노크 0, 밝음 0, 자석 1 (최근 실습 요청으로 반전). */
 #define KNOCK_ACTIVE 0
 #define LIGHT_ACTIVE 0
-#define MAGNET_ACTIVE 0
+#define MAGNET_ACTIVE 1
 
 /* 조도·자석·Func 1은 같은 값이 50ms(0.05초) 유지되면 인정한다. */
 #define SENSOR_STABLE_MS 50
