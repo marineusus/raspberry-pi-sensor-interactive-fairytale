@@ -259,7 +259,7 @@ async function ending(id,s){
   if(id!==token)return;
   // 별빵을 찾았는지(6줄)에 따라 동화의 마지막 문장을 다르게
   $('endLine').textContent = s.star ? '그렇게 별빵은 다시 모카의 빵가게로 돌아왔답니다'
-                                    : '별빵은 아직 숲속 어딘가에 꼭꼭 숨어 있답니다';
+                                    : '별빵은 아직 빵가게 어딘가에 꼭꼭 숨어 있답니다';
   await sleep(300); $('end').classList.add('on');
 }
 function accept(s){ if(!s)return; if(s.rev!==cur.rev||s.state!==cur.state) render(s); }
