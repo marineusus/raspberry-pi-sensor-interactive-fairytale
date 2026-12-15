@@ -258,7 +258,7 @@ async function ending(id,s){
   await fade(()=>{ interior(false); hush(); star.classList.remove('on'); setSparks(0); setTint('#ff9a5c',.18); });
   if(id!==token)return;
   // 별빵을 찾았는지(6줄)에 따라 동화의 마지막 문장을 다르게
-  $('endLine').textContent = s.star ? '꼭꼭 숨어 있던 별빵은 이제 빵 상자 안에서 반짝반짝 빛난답니다'
+  $('endLine').textContent = s.star ? '그렇게 모카와 친구는 맛있는 별빵을 사이좋게 나눠 먹었답니다'
                                     : '별빵은 아직 빵가게 어딘가에 꼭꼭 숨어 있답니다';
   await sleep(300); $('end').classList.add('on');
 }
