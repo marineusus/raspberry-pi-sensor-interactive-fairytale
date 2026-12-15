@@ -17,6 +17,16 @@
 static pid_t viewer = -1;
 static int lock_fd = -1;
 
+static void DisplayError(int status)
+{
+    if (WIFEXITED(status))
+        fprintf(stderr, "fbi 종료 코드: %d\n", WEXITSTATUS(status));
+    else if (WIFSIGNALED(status))
+        fprintf(stderr, "fbi 종료 신호: %d\n", WTERMSIG(status));
+    fprintf(stderr, "LCD 출력이 종료되었습니다. 위 내용을 확인하세요.\n");
+    exit(1);
+}
+
 /* 이 프로그램이 띄운 fbi 하나만 종료한다. */
 static void StopPicture(void)
 {
@@ -49,7 +59,8 @@ static void Picture(const char *name)
         if (prctl(PR_SET_PDEATHSIG, SIGTERM) < 0 || getppid() != parent)
             _exit(1);
         execl("/usr/bin/fbi", "fbi", "-T", "1", "-d", "/dev/fb0",
-              "-a", "--noverbose", file, (char *)NULL);
+              "-a", "--noverbose", "--nointeractive", "-t", "86400",
+              file, (char *)NULL);
         perror("LCD fbi 실행");
         _exit(1);
     }
@@ -57,8 +68,7 @@ static void Picture(const char *name)
     delay(100);
     if (waitpid(viewer, &status, WNOHANG) == viewer) {
         viewer = -1;
-        fprintf(stderr, "LCD 출력 실패. 위 fbi 오류와 /dev/fb0를 확인하세요.\n");
-        exit(1);
+        DisplayError(status);
     }
 }
 
@@ -98,10 +108,10 @@ void DisplayScene(int state, const char *face, const char *text)
 
 void CheckDisplay(void)
 {
-    if (viewer > 0 && waitpid(viewer, NULL, WNOHANG) == viewer) {
+    int status;
+    if (viewer > 0 && waitpid(viewer, &status, WNOHANG) == viewer) {
         viewer = -1;
-        fprintf(stderr, "LCD 출력이 종료되었습니다. fbi 오류를 확인하고 다시 실행하세요.\n");
-        exit(1);
+        DisplayError(status);
     }
 }
 
