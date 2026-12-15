@@ -18,12 +18,18 @@ int main(int argc, char *argv[])
         printf("예: ./bakery log01.txt story01.txt\n");
         return 1;
     }
+#ifdef LCD_OUTPUT
+    InitDisplay();
+#endif
     InitRecord(argv[1], argv[2]);
     InitSensors();
     Show(state, table_checked, star_found,
          "normal", "여기는 숲속 고양이 빵가게예요. 똑똑! 문을 두드려 주세요.");
 
     while (state != SUCCESS && state != FINISH) {
+#ifdef LCD_OUTPUT
+        CheckDisplay();
+#endif
         input = ReadSensors();
         now = millis();
 
@@ -76,6 +82,9 @@ int main(int argc, char *argv[])
         }
         delay(5);
     }
+#ifdef LCD_OUTPUT
+    FinishDisplay(star_found);
+#endif
     printf("체험 종료. 새 파일 이름으로 실행하면 다시 체험할 수 있습니다.\n");
     return 0;
 }

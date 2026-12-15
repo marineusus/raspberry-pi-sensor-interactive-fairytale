@@ -176,4 +176,7 @@ void Show(int state, int table_checked, int star_found,
     WriteLine(fp, "END\n");
     CloseFile(fp);
     printf("[모카/%s] %s\n", face, text);
+#ifdef LCD_OUTPUT
+    DisplayScene(state, face, text);
+#endif
 }

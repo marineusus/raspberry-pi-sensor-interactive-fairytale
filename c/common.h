@@ -46,4 +46,12 @@ void SaveStory(void);
 void Show(int state, int table_checked, int star_found,
           const char *face, const char *text);
 
+/* LCD 전용 빌드에서만 사용하는 화면 출력 함수. */
+#ifdef LCD_OUTPUT
+void InitDisplay(void);
+void CheckDisplay(void);
+void DisplayScene(int state, const char *face, const char *text);
+void FinishDisplay(int star_found);
+#endif
+
 #endif
