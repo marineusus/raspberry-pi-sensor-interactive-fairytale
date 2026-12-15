@@ -86,7 +86,8 @@ void InitRecord(const char *log_name, const char *story_name)
     fp = OpenFile(log_file, "w");
     CloseFile(fp);
     fp = OpenFile("story_work.txt", "w");
-    WriteLine(fp, "숲속 고양이 빵가게 - 티노의 별빵 보물찾기\n\n");
+    WriteLine(fp, "숲속 고양이 빵가게 - 오늘의 별빵 이야기\n\n");
+    WriteLine(fp, "오늘 있었던 일을 들려줄게요!\n");
     CloseFile(fp);
 }
 
@@ -110,23 +111,23 @@ void Log(int action)
     fp = OpenFile("story_work.txt", "a");
     switch (action) {
     case ENTER_EVENT:
-        WriteLine(fp, "똑똑! 티노는 숲속 작은 빵가게의 문을 두드렸어요.\n");
-        WriteLine(fp, "고양이 모카가 반갑게 맞아 주었어요. 반짝반짝 별빵을 함께 찾아 달라고 했지요.\n");
+        WriteLine(fp, "먼저 똑똑! 문을 두드리고 우리 가게에 와 줬지요.\n");
         break;
     case TABLE_EVENT:
         if (table_count == 0)
-            WriteLine(fp, "살짝! 티노는 검은 식탁보를 들춰 보았어요. 어라? 별빵은 보이지 않았어요.\n");
+            WriteLine(fp, "검은 식탁보도 살짝 들춰 봤지요? 거기에는 별빵이 없었어요. 다른 곳도 한 번 찾아보아요!\n");
         else
-            WriteLine(fp, "한 번 더! 식탁보 아래를 다시 살펴보았지만, 별빵은 보이지 않았어요.\n");
+            WriteLine(fp, "식탁보 아래를 한 번 더 살펴봤지요. 정말 꼼꼼했어요!\n");
         table_count++;
         break;
     case FOUND_EVENT:
-        WriteLine(fp, "찾았다! 티노가 별빵을 빵 상자에 쏙 놓았어요.\n");
-        WriteLine(fp, "모카가 활짝 웃었어요. 티노 덕분에 반짝반짝 별빵이 돌아왔답니다.\n");
+        WriteLine(fp, "그리고 드디어! 별빵을 빵 상자에 쏙 놓아 줬어요!\n");
+        WriteLine(fp, "덕분에 소중한 별빵이 돌아왔어요. 정말 고마워요!\n");
+        WriteLine(fp, "또 놀러 와요! 안녕~\n");
         break;
     case FINISH_EVENT:
-        WriteLine(fp, "오늘 별빵 찾기는 여기까지예요. 모카가 티노에게 다정하게 인사했어요.\n");
-        WriteLine(fp, "함께 찾아줘서 고맙다며 다음에 또 놀러 오라고 했지요.\n");
+        WriteLine(fp, "별빵은 꼭꼭 숨어 버렸지만, 같이 찾아 줘서 정말 즐거웠어요.\n");
+        WriteLine(fp, "또 놀러 와요! 안녕~\n");
         break;
     }
     CloseFile(fp);
@@ -164,6 +165,7 @@ void Show(int state, int table_checked, int star_found,
         printf("화면 정보 저장 실패\n");
         exit(1);
     }
+    /* 엔딩에서는 이 파일의 문장을 모카의 이야기로 보여주면 된다. */
     if (state == SUCCESS || state == FINISH) {
         WriteLine(fp, story_file);
         WriteLine(fp, "\n");

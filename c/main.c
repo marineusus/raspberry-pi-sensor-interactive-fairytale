@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
                 reaction_time = now;
                 Log(TABLE_EVENT);
                 Show(state, table_checked, star_found,
-                     "sad", "어라? 여기에는 별빵이 없네요. 다른 곳도 살펴볼까요?");
+                     "sad", "어라? 여기에는 별빵이 없네요. 다른 곳도 한 번 찾아보아요!");
             }
 
             /* 발견과 마무리 버튼이 겹치면 발견이 우선이다. */
