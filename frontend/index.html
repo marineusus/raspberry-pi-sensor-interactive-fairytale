@@ -136,11 +136,12 @@ body{margin:0;background:#2a1f17;color:var(--brown);font:16px/1.5 Jua,JuaLocal,N
   </style>
   <div id="dlg" class="off"><b>🐾 모카</b><span id="line"></span></div>
   <style>
-  #end{position:absolute;left:50%;top:870px;translate:-50% -50%;padding:30px 120px;border-radius:999px;background:var(--cream);border:9px solid var(--brown);color:var(--brown);font-size:150px;line-height:1.1;box-shadow:0 14px 0 rgb(122 74 42/.3);opacity:0;scale:.3;transition:opacity .5s,scale .7s cubic-bezier(.3,1.6,.5,1)}
+  #end{position:absolute;left:50%;top:880px;translate:-50% -50%;padding:34px 90px 30px;border-radius:70px;background:var(--cream);border:9px solid var(--brown);color:var(--brown);font-size:62px;line-height:1.3;text-align:center;white-space:nowrap;box-shadow:0 14px 0 rgb(122 74 42/.3);opacity:0;scale:.3;transition:opacity .5s,scale .7s cubic-bezier(.3,1.6,.5,1)}
   #end.on{opacity:1;scale:1}
+  #end b{display:block;margin-top:10px;font-size:46px;letter-spacing:.3em;opacity:.8}
   #end span{position:absolute;color:var(--yellow);font-size:70px;text-shadow:0 0 14px #fff6c4;animation:spark 1.4s ease-in-out infinite}
   </style>
-  <div id="end">끝<span style="left:-40px;top:-30px">✦</span><span style="right:-46px;top:10px;animation-delay:.5s">✦</span><span style="right:30px;bottom:-40px;animation-delay:.9s">✦</span></div>
+  <div id="end"><i id="endLine" style="font-style:normal"></i><b>— 끝 —</b><span style="left:-40px;top:-30px">✦</span><span style="right:-46px;top:10px;animation-delay:.5s">✦</span><span style="right:30px;bottom:-40px;animation-delay:.9s">✦</span></div>
   <div id="fade"></div>
   <div id="help" class="hide">
     <span id="mode">state.txt 확인 중…</span><br>
@@ -256,6 +257,9 @@ async function ending(id,s){
   await sleep(1200); if(id!==token)return;
   await fade(()=>{ interior(false); hush(); star.classList.remove('on'); setSparks(0); setTint('#ff9a5c',.18); });
   if(id!==token)return;
+  // 별빵을 찾았는지(6줄)에 따라 동화의 마지막 문장을 다르게
+  $('endLine').textContent = s.star ? '그렇게 별빵은 다시 모카의 빵가게로 돌아왔답니다'
+                                    : '별빵은 아직 숲속 어딘가에 꼭꼭 숨어 있답니다';
   await sleep(300); $('end').classList.add('on');
 }
 function accept(s){ if(!s)return; if(s.rev!==cur.rev||s.state!==cur.state) render(s); }
