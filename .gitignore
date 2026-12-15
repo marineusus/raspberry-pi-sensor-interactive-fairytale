@@ -1,0 +1,9 @@
+# C 빌드 결과
+*.o
+c/bakery
+c/sensor_test
+# 실행 중 생기는 파일
+state.txt
+story_work.txt
+c/log*.txt
+c/story*.txt

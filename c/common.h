@@ -1,0 +1,46 @@
+#ifndef COMMON_H
+#define COMMON_H
+
+/* 연결안: 노크 In.C0 / 조도 In.C1 / 자석 In.C2. BCM GPIO 번호 사용. */
+#define KNOCK_PIN 19
+#define LIGHT_PIN 16
+#define MAGNET_PIN 20
+
+/* 보드의 Func 1: 입력 그룹 A, 기능 스위치 줄 0의 첫째 칸.
+ * 노크와 GPIO 19를 공유하지만 OC_SelectKey / OC_SelectInput으로 구분한다. */
+#define FINISH_SWITCH_PIN 19
+
+/* 실습실에서 감지 시 0/1 확인 후 수정! 조도는 밝아졌을 때의 값. */
+#define KNOCK_ACTIVE 0
+#define LIGHT_ACTIVE 0
+#define MAGNET_ACTIVE 0
+
+/* 현재 동화 상태 */
+#define WAIT_KNOCK 0
+#define INTRO 1
+#define SEARCH 2
+#define SUCCESS 3
+#define FINISH 4
+
+/* 기록할 행동 이름 */
+#define ENTER_EVENT 1
+#define TABLE_EVENT 2
+#define FOUND_EVENT 3
+#define FINISH_EVENT 4
+
+typedef struct {
+    int knock;
+    int light;
+    int magnet;
+    int finish;
+} SensorEvent;
+
+void InitSensors(void);
+SensorEvent ReadSensors(void);
+void InitRecord(const char *log_name, const char *story_name);
+void Log(int action);
+void SaveStory(void);
+void Show(int state, int table_checked, int star_found,
+          const char *face, const char *text);
+
+#endif

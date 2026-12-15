@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>숲속 고양이 빵가게 - 별빵 보물찾기</title>
+<meta name="claude:search" content="숲속 고양이 빵가게의 주인 모카와 함께 사라진 별빵을 찾는 센서 반응형 인터랙티브 동화 화면입니다. 노크하면 가게 안으로 들어가고, 식탁보를 들추거나 별빵을 보관함에 넣으면 모카가 표정과 대사로 반응하며, 별빵 발견 또는 놀이 마무리로 끝납니다. 라즈베리파이 HDMI 모니터용 1920×1080 전체 화면으로, C 프로그램이 쓰는 state.txt를 읽어 표시하고 파일이 없으면 키보드 시연 모드로 동작합니다.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--brown:#7a4a2a;--pink:#f4a6a6;--cream:#fff8ec;--yellow:#ffd966}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+@font-face{font-family:JuaLocal;src:url(fonts/Jua-Regular.ttf)}
+body{margin:0;background:#2a1f17;color:var(--brown);font:16px/1.5 Jua,JuaLocal,NanumSquareRound,'Noto Sans CJK KR',NanumGothic,sans-serif;overflow:hidden;cursor:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#f3e7d6}
+.bg{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity .7s}
+#bgExt{background-image:url(b/ext.jpg)}
+#bgIn{background-image:url(b/bg.jpg);opacity:0}
+#tint{position:absolute;inset:0;opacity:0;transition:opacity 1.2s,background-color 1.2s;pointer-events:none}
+#clip{position:absolute;inset:0 0 auto 0;height:834px;overflow:hidden;opacity:0;transition:opacity .6s}
+#rig{position:absolute;left:410px;top:78px;width:1600px;height:1700px;transform:scale(.55);transform-origin:0 0}
+.L{position:absolute;left:0;top:0;width:1600px;height:1700px;pointer-events:none}
+.hide{display:none!important}
+#bounce{transform-origin:860px 1640px}
+#bounce.joy{animation:joy .62s cubic-bezier(.3,0,.4,1) infinite}
+#pop{transform-origin:860px 1640px}
+#bounce.hop{animation:hop .5s cubic-bezier(.3,0,.4,1) 2}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}25%{transform:translateY(0) scale(1.05,.94)}55%{transform:translateY(-40px) scale(.97,1.04)}}
+#pop.morph{animation:morph .42s cubic-bezier(.3,1.5,.5,1)}
+#sway{transform-origin:860px 1640px;animation:sway 2.4s ease-in-out infinite alternate}
+#breath{transform-origin:860px 1640px;animation:breath 1.5s ease-in-out infinite}
+#tail{transform-origin:520px 1330px;animation:tail 1.15s ease-in-out infinite alternate}
+#armR{transform-origin:1168px 1030px;animation:armIdle 1.2s ease-in-out infinite alternate}
+#armR.wave{animation:armWave .32s ease-in-out infinite alternate}
+#armDown{transform-origin:1172px 1000px;animation:armDown 1.4s ease-in-out infinite alternate}
+#armL{transform-origin:604px 1034px;animation:armL 1.6s ease-in-out infinite alternate}
+#head{transform-origin:860px 930px;animation:head 2s ease-in-out infinite}
+#head.morph{animation:head 2s ease-in-out infinite,headPop .42s cubic-bezier(.3,1.6,.5,1)}
+.fp{transition:opacity .16s linear}
+#fx{animation:twinkle .6s ease-in-out infinite alternate}
+#tears{animation:tear .9s ease-in-out infinite}
+#blush{transform-origin:860px 730px;animation:blush .5s ease-in-out infinite alternate}
+#joyLines .jl{transform-origin:400px 510px;animation:jl .38s ease-in-out infinite alternate}
+#joyLines .jr{transform-origin:1340px 440px;animation:jl .38s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@keyframes breath{0%,100%{transform:scale(1,1)}35%{transform:scale(1.028,.968)}65%{transform:scale(.985,1.02)}}
+@keyframes joy{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(0) scale(1.05,.94)}50%{transform:translateY(-34px) scale(.97,1.04)}80%{transform:translateY(0) scale(1.03,.97)}}
+@keyframes morph{0%{transform:scale(1,1)}30%{transform:scale(1.06,.92)}60%{transform:scale(.97,1.05)}100%{transform:scale(1,1)}}
+@keyframes headPop{0%{scale:1}35%{scale:1.07 .94}70%{scale:.98 1.03}100%{scale:1}}
+@keyframes tail{from{transform:rotate(-11deg)}to{transform:rotate(13deg)}}
+@keyframes armIdle{from{transform:rotate(-20deg)}to{transform:rotate(-8deg)}}
+@keyframes armWave{from{transform:rotate(-30deg)}to{transform:rotate(-2deg)}}
+@keyframes armDown{from{transform:translate(-8px,-18px) rotate(-11deg)}to{transform:translate(-8px,-18px) rotate(-5deg)}}
+@keyframes armL{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes head{0%,100%{transform:rotate(-3.5deg) translateY(0)}50%{transform:rotate(3.5deg) translateY(-8px)}}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+@keyframes tear{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@keyframes blush{from{opacity:.65;scale:.96}to{opacity:1;scale:1.04}}
+@keyframes jl{from{scale:.86;opacity:.75}to{scale:1.08;opacity:1}}
+#hearts{position:absolute;inset:0;pointer-events:none}
+#hearts i{position:absolute;font-style:normal;color:#F07A8E;text-shadow:0 2px 0 #fff;animation:heart 1.5s ease-out infinite;opacity:0}
+@keyframes heart{0%{opacity:0;transform:translateY(20px) scale(.4)}20%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(.8) rotate(12deg)}}
+</style>
+<div id="stage">
+  <div id="bgExt" class="bg"></div>
+  <div id="bgIn" class="bg"></div>
+  <div id="clip">
+    <div id="rig">
+      <div id="bounce" class="L"><div id="pop" class="L">
+      <div id="sway" class="L"><div id="breath" class="L">
+        <img id="tail" class="L" src="b/01_tail.png" alt="">
+        <img id="armR" class="L" src="b/02_arm_screen_right_wave.png" alt="">
+        <img class="L" src="b/03_body.png" alt="모카">
+        <img id="armDown" class="L hide" src="b/04a_arm_screen_right_down_front.png" alt="">
+        <img id="armL" class="L" src="b/04_arm_screen_left_rest.png" alt="">
+        <img class="L" src="b/05_scarf.png" alt="">
+        <div id="head" class="L">
+          <img class="L" src="b/06_head_blank.png" alt="">
+          <img class="L" src="b/07_hat.png" alt="">
+          <img id="brows" class="L hide" src="b/13_brows_cry.png" alt="">
+          <img id="eyeL" class="L fp" src="b/08_eye_L_smile.png" alt=""><img id="eyeL2" class="L fp" style="opacity:0" alt="">
+          <img id="eyeR" class="L fp" src="b/09_eye_R_smile.png" alt=""><img id="eyeR2" class="L fp" style="opacity:0" alt="">
+          <img class="L" src="b/10_nose.png" alt="">
+          <img id="mouth" class="L fp" src="b/11_mouth_happy_open.png" alt=""><img id="mouth2" class="L fp" style="opacity:0" alt="">
+          <img id="tears" class="L hide" src="b/12_tears.png" alt="">
+          <svg id="blush" class="L hide" viewBox="0 0 1600 1700" aria-hidden="true">
+            <g stroke="#E8697A" stroke-width="11" stroke-linecap="round" transform="rotate(-9 860 700)">
+              <path d="M598 738 L622 700 M634 742 L658 704 M670 746 L694 708"/>
+              <path d="M1068 744 L1092 706 M1104 748 L1128 710 M1140 752 L1164 714"/>
+            </g>
+          </svg>
+          <svg id="joyLines" class="L hide" viewBox="0 0 1600 1700" aria-hidden="true">
+            <g stroke="#F4B400" stroke-width="34" stroke-linecap="round" fill="none">
+              <g class="jl"><path d="M380 420 L286 356"/><path d="M356 512 L240 504"/><path d="M380 606 L282 660"/></g>
+              <g class="jr"><path d="M1356 350 L1446 276"/><path d="M1384 444 L1500 426"/><path d="M1378 540 L1482 584"/></g>
+            </g>
+          </svg>
+        </div>
+        <img id="fx" class="L hide" src="b/14_effect_sparkles.png" alt="">
+      </div></div>
+      </div></div>
+    </div>
+  </div>
+  <div id="tint"></div>
+  <div id="hearts" class="hide" aria-hidden="true"></div>
+
+  <style>
+  #star{position:absolute;left:1330px;top:300px;width:250px;height:240px;opacity:0;transform:scale(.2) rotate(-30deg);transition:opacity .4s,transform .7s cubic-bezier(.3,1.6,.5,1)}
+  #star.on{opacity:1;transform:none;animation:float 2.2s ease-in-out .7s infinite alternate}
+  @keyframes float{from{translate:0 0;rotate:-4deg}to{translate:0 -18px;rotate:4deg}}
+  #sparks i{position:absolute;color:var(--yellow);font-style:normal;text-shadow:0 0 12px #fff6c4;animation:spark 1.4s ease-in-out infinite;opacity:0}
+  @keyframes spark{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+  </style>
+  <svg id="star" viewBox="0 0 260 250" aria-label="별빵"><path d="M130 14C138 14 141 22 146 40L165 86C168 92 172 95 179 96L228 101C246 103 250 115 238 126L201 158C196 163 194 168 196 175L207 223C211 241 200 248 185 239L142 213C136 209 124 209 118 213L75 239C60 248 49 241 53 223L64 175C66 168 64 163 59 158L22 126C10 115 14 103 32 101L81 96C88 95 92 92 95 86L114 40C119 22 122 14 130 14Z" fill="#FFD966" stroke="#7A4A2A" stroke-width="7" stroke-linejoin="round"/><ellipse cx="108" cy="130" rx="8" ry="11" fill="#5A3520"/><ellipse cx="152" cy="130" rx="8" ry="11" fill="#5A3520"/><path d="M118 150Q130 162 142 150" fill="none" stroke="#5A3520" stroke-width="6" stroke-linecap="round"/><ellipse cx="92" cy="152" rx="12" ry="7" fill="#F4A6A6" opacity=".8"/><ellipse cx="168" cy="152" rx="12" ry="7" fill="#F4A6A6" opacity=".8"/></svg>
+  <div id="sparks"></div>
+
+  <style>
+  .pill{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;border-radius:999px;transition:opacity .45s,transform .45s}
+  .pill.off{opacity:0;transform:translateY(-14px);pointer-events:none}
+  #knock{top:840px;padding:26px 70px;background:var(--cream);border:7px solid var(--brown);color:var(--brown);font-size:88px;box-shadow:0 12px 0 rgb(122 74 42/.3);animation:pulse 1.1s ease-in-out infinite alternate}
+  @keyframes pulse{from{scale:1}to{scale:1.06}}
+  #cap{top:44px;padding:12px 40px;background:rgb(122 74 42/.82);color:var(--cream);font-size:42px}
+  #title{top:110px;left:1480px;padding:18px 60px;background:var(--cream);border:7px solid var(--brown);font-size:78px;color:#e07a5f;box-shadow:0 10px 0 rgb(122 74 42/.25)}
+  #title.night{color:#5b6b8c}
+  #dlg{position:absolute;left:160px;top:810px;width:1600px;word-break:keep-all;min-height:220px;padding:62px 72px 44px;background:var(--cream);border:6px solid var(--brown);border-radius:48px;color:var(--brown);font-size:58px;line-height:1.35;box-shadow:0 10px 0 rgb(122 74 42/.25);transition:opacity .4s,transform .4s}
+  #dlg.off{opacity:0;transform:translateY(40px)}
+  #dlg b{position:absolute;left:56px;top:-38px;padding:6px 36px;background:var(--pink);border:5px solid var(--brown);border-radius:999px;color:#fff;font-weight:400;font-size:44px}
+  #fade{position:absolute;inset:0;background:var(--cream);opacity:0;pointer-events:none;transition:opacity .6s}
+  #help{position:absolute;right:24px;top:24px;padding:18px 26px;border-radius:24px;background:rgb(42 31 23/.82);color:#fff3df;font:26px/1.6 system-ui,sans-serif}
+  #help b{color:var(--yellow);font-weight:600}
+  </style>
+  <div id="dlg" class="off"><b>🐾 모카</b><span id="line"></span></div>
+  <style>
+  #end{position:absolute;left:50%;top:870px;translate:-50% -50%;padding:30px 120px;border-radius:999px;background:var(--cream);border:9px solid var(--brown);color:var(--brown);font-size:150px;line-height:1.1;box-shadow:0 14px 0 rgb(122 74 42/.3);opacity:0;scale:.3;transition:opacity .5s,scale .7s cubic-bezier(.3,1.6,.5,1)}
+  #end.on{opacity:1;scale:1}
+  #end span{position:absolute;color:var(--yellow);font-size:70px;text-shadow:0 0 14px #fff6c4;animation:spark 1.4s ease-in-out infinite}
+  </style>
+  <div id="end">끝<span style="left:-40px;top:-30px">✦</span><span style="right:-46px;top:10px;animation-delay:.5s">✦</span><span style="right:30px;bottom:-40px;animation-delay:.9s">✦</span></div>
+  <div id="fade"></div>
+  <div id="help" class="hide">
+    <span id="mode">state.txt 확인 중…</span><br>
+    시연 키: <b>K</b> 노크 · <b>L</b> 조도(식탁보) · <b>M</b> 자석(별빵) · <b>F</b> Func 1 마무리 · <b>R</b> 처음으로 · <b>H</b> 안내 숨기기<br>
+    지금: <span id="where"></span>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// ---------- 모카 리그 ----------
+const EX={
+  greet:{eyes:'smile',blink:null,mouth:'happy_open',arm:'wave'},
+  sad:{eyes:'cry_open',blink:['cry_blink'],mouth:'cry',cry:true,arm:'down'},
+  expect:{eyes:'normal',blink:['half','blink','half'],mouth:'smile',arm:'down'},
+  surprise:{eyes:'normal',blink:['half','blink','half'],mouth:'surprise',arm:'down'},
+  happy:{eyes:'star',blink:['half','blink','half'],mouth:'happy_open',fx:true,joy:true,arm:'down'},
+  sob:{eyes:'cry_closed',blink:null,mouth:'cry_open',cry:true,arm:'down'},
+  bye:{eyes:'smile',blink:null,mouth:'happy_open',arm:'wave'}
+};
+const armR=$('armR'),armDown=$('armDown'),bounce=$('bounce'),popEl=$('pop'),headEl=$('head');
+let face='greet';
+// 눈·입은 두 장을 겹쳐 두고 서로 스르륵 바꿔서(크로스페이드) 표정이 말랑하게 넘어가게 함
+const slots={eyeL:[$('eyeL'),$('eyeL2')],eyeR:[$('eyeR'),$('eyeR2')],mouth:[$('mouth'),$('mouth2')]}, act={eyeL:0,eyeR:0,mouth:0};
+function setPart(k,src,instant){
+  const cur=slots[k][act[k]], nxt=slots[k][1-act[k]];
+  if(cur.getAttribute('src')===src)return;
+  if(instant){cur.style.transition=nxt.style.transition='none'}
+  nxt.src=src; nxt.style.opacity=1; cur.style.opacity=0; act[k]=1-act[k];
+  if(instant){void nxt.offsetWidth; requestAnimationFrame(()=>{cur.style.transition=nxt.style.transition=''})}
+}
+const setEyes=(st,instant)=>{setPart('eyeL','b/08_eye_L_'+st+'.png',instant);setPart('eyeR','b/09_eye_R_'+st+'.png',instant)};
+function retrigger(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+function setHearts(on){const h=$('hearts');h.classList.toggle('hide',!on);h.innerHTML=on?[[640,150,0],[1300,120,.5],[720,260,1],[1220,250,.25],[600,330,.8]].map(([x,y,d])=>`<i style="left:${x}px;top:${y}px;font-size:${40+Math.random()*24}px;animation-delay:${d}s">♥</i>`).join(''):''}
+for(const k in EX){const e=EX[k];for(const st of [e.eyes,...(e.blink||[])]){new Image().src='b/08_eye_L_'+st+'.png';new Image().src='b/09_eye_R_'+st+'.png'}new Image().src='b/11_mouth_'+e.mouth+'.png'}
+function expr(k){
+  const e=EX[k]; if(!e)return; const changed=k!==face; face=k;
+  setEyes(e.eyes); setPart('mouth','b/11_mouth_'+e.mouth+'.png');
+  $('tears').classList.toggle('hide',!e.cry); $('brows').classList.toggle('hide',!e.cry); $('fx').classList.toggle('hide',!e.fx);
+  $('blush').classList.toggle('hide',!e.joy); $('joyLines').classList.toggle('hide',!e.joy); setHearts(!!e.joy); bounce.classList.toggle('joy',!!e.joy);
+  armDown.classList.toggle('hide',e.arm!=='down'); armR.classList.toggle('hide',e.arm==='down'); armR.classList.toggle('wave',e.arm==='wave');
+  if(changed){ retrigger(popEl,'morph'); retrigger(headEl,'morph'); }
+}
+function blink(){
+  const e=EX[face]; if(!e.blink)return; const seq=[...e.blink,e.eyes]; let i=0;
+  (function step(){setEyes(seq[i],true); if(++i<seq.length)setTimeout(step,i===seq.length-1?110:70); else if(Math.random()<.25)setTimeout(blink,260)})();
+}
+(function loop(){setTimeout(()=>{blink();loop()},1800+Math.random()*2400)})();
+function hop(){ if(bounce.classList.contains('joy'))return; retrigger(bounce,'hop'); }
+
+// ---------- 화면 요소 ----------
+const dlg=$('dlg'),line=$('line'),tint=$('tint'),star=$('star'),sparks=$('sparks');
+let typing=0;
+function say(t){
+  dlg.classList.remove('off'); const id=++typing; line.textContent=''; let i=0;
+  (function type(){ if(id!==typing)return; line.textContent=t.slice(0,++i); if(i<t.length)setTimeout(type,45)})();
+}
+function hush(){typing++;dlg.classList.add('off')}
+function setTint(c,o){tint.style.backgroundColor=c;tint.style.opacity=o}
+function setSparks(n){
+  sparks.innerHTML=Array.from({length:n},()=>{const x=150+Math.random()*1620,y=60+Math.random()*640,s=30+Math.random()*50,d=(Math.random()*1.4).toFixed(2);return `<i style="left:${x}px;top:${y}px;font-size:${s}px;animation-delay:${d}s">✦</i>`}).join('');
+}
+function interior(on){
+  $('bgIn').style.opacity=on?1:0; $('bgExt').style.opacity=on?0:1; $('clip').style.opacity=on?1:0;
+}
+
+// ---------- C 프로그램과 연결: state.txt ----------
+// state.txt 8줄: 1 갱신 번호 / 2 상태(0 시작·1 인사·2 탐색·3 성공·4 놀이 마무리) / 3 표정 / 4 대사 / 5 식탁보 확인 / 6 별빵 발견 / 7 완성 동화 파일 / 8 END
+// 화면은 C가 정한 상태·표정·대사만 보여준다. 대사는 화면에 따로 적지 않는다.
+const FACE={normal:'expect',surprised:'surprise',waiting:'expect',sad:'sad',happy:'happy'};
+let cur={rev:null,state:-1}, token=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fade(fn){ const f=$('fade'); f.style.opacity=1; await sleep(600); fn(); await sleep(80); f.style.opacity=0; }
+function parse(t){
+  const L=t.replace(/\r/g,'').split('\n');
+  if(L.length<8||L[7].trim()!=='END')return null;   // 쓰는 중이면 이전 화면 유지
+  const st=parseInt(L[1],10); if(!(st>=0&&st<=4))return null;
+  return {rev:L[0].trim(),state:st,face:L[2].trim(),text:L[3],table:L[4].trim()==='1',star:L[5].trim()==='1',file:L[6].trim()};
+}
+async function render(s){
+  const prev=cur.state, id=++token; cur=s;
+  $('end').classList.remove('on');
+  $('where').textContent=`상태 ${s.state} · 표정 ${s.face}`;
+  if(s.state===0){
+    await fade(()=>{interior(false); setTint('#000',0); star.classList.remove('on'); setSparks(0); expr('greet');});
+    if(id===token) say(s.text);
+    return;
+  }
+  if(prev<=0) await fade(()=>interior(true));
+  if(id!==token)return;
+  // 인사(1)는 손 흔들기, 놀이 마무리(4)는 손 흔들며 인사, 그 밖에는 C의 표정 이름을 따른다
+  const k=s.state===1?'greet':s.state===4?'bye':(FACE[s.face]||'expect');
+  expr(k);
+  if(s.state===3){ setTint('#ffe9a8',.25); star.classList.add('on'); setSparks(18); hop(); }
+  else { setTint('#ffe9a8',s.state===4?.15:0); star.classList.remove('on'); setSparks(0); }
+  if(s.state===1&&prev!==1) hop();
+  say(s.text);
+  if(s.state===3||s.state===4) ending(id,s);
+}
+
+// ---------- 엔딩: 모카가 오늘 있었던 일을 다시 들려주고 → 숲속 빵가게 외관에 「끝」 ----------
+// state.txt 5줄(식탁보 확인)·6줄(별빵 발견) 값으로 실제로 한 행동만 골라 말한다.
+async function ending(id,s){
+  const lines=[['greet','오늘 있었던 일을 들려줄게요!'],['greet','먼저 똑똑! 문을 두드리고 우리 가게에 와 줬지요.']];
+  if(s.table) lines.push(['surprise','검은 식탁보도 살짝 들춰 봤지요? 거기엔 별빵이 없었어요.']);
+  if(s.star) lines.push(['happy','그리고 드디어! 별빵을 찾아서 빵 상자에 쏙 놓아 줬어요!']);
+  else lines.push(['expect','별빵은 꼭꼭 숨어 버렸지만, 같이 찾아 줘서 정말 즐거웠어요.']);
+  lines.push(['bye','또 놀러 와요! 안녕~']);
+  await sleep(4500); if(id!==token)return;
+  setSparks(0); star.classList.toggle('on',!!s.star);
+  for(const [k,t] of lines){ expr(k); say(t); await sleep(Math.max(2800,t.length*110)); if(id!==token)return; }
+  await sleep(1200); if(id!==token)return;
+  await fade(()=>{ interior(false); hush(); star.classList.remove('on'); setSparks(0); setTint('#ff9a5c',.18); });
+  if(id!==token)return;
+  await sleep(300); $('end').classList.add('on');
+}
+function accept(s){ if(!s)return; if(s.rev!==cur.rev||s.state!==cur.state) render(s); }
+
+// ---------- 실제 연결: 같은 폴더의 state.txt를 0.2초마다 읽음 ----------
+// 같은 폴더의 state.txt를 먼저 찾고, 없으면 저장소 구조(frontend/ 옆의 c/)의 ../c/state.txt를 찾는다
+const STATE_PATHS=['state.txt','../c/state.txt']; let statePath=null;
+let mode='wait', fails=0;
+async function grab(path){ const r=await fetch(path+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw 0; return r; }
+async function poll(){
+  try{
+    let r;
+    if(statePath){ r=await grab(statePath); }
+    else { for(const p of STATE_PATHS){ try{ r=await grab(p); statePath=p; break; }catch(e){} } if(!r) throw 0; }
+    const s=parse(await r.text()); if(mode!=='c'){mode='c';$('mode').textContent='C 프로그램 연결됨 ('+statePath+')';}
+    accept(s);
+  }catch(e){ if(mode!=='c'&&++fails===3) startDemo(); }
+  setTimeout(poll,200);
+}
+
+// ---------- 시연 모드: state.txt가 없을 때 키보드로 main.c와 같은 흐름 ----------
+const D={state:0,rev:0,table:0,star:0,entered:0,tr:0,react:0};
+function dshow(face,text){ D.rev++; accept({rev:'d'+D.rev,state:D.state,face,text,table:!!D.table,star:!!D.star,file:''}); }
+function startDemo(){ mode='demo'; $('mode').textContent='시연 모드 (state.txt 없음 · 키보드로 센서 흉내)';
+  Object.assign(D,{state:0,table:0,star:0,react:0}); dshow('normal','여기는 숲속 고양이 빵가게예요. 똑똑! 문을 두드려 주세요.'); }
+setInterval(()=>{ if(mode!=='demo')return; const now=Date.now();
+  if(D.state===1&&now-D.entered>=8000){ D.state=2; dshow('waiting','여기저기 살펴보며 별빵을 찾아봐요! 찾으면 빵 상자에 쏙 놓아 주세요.'); }
+  if(D.state===2&&D.react&&now-D.tr>=3000){ D.react=0; dshow('waiting','별빵이 어디에 꼭꼭 숨었을까요? 다른 곳도 살펴봐요!'); }
+},50);
+function demoKey(k){ const now=Date.now(), active=D.state===1||D.state===2;
+  if(k==='r') return startDemo();
+  if(k==='k'&&D.state===0){ D.state=1; D.entered=now; return dshow('surprised','안녕! 나는 모카예요. 별빵이 안 보여요. 같이 찾아줄래요?'); }
+  if(!active)return;
+  if(k==='l'){ D.state=2; D.table=1; D.react=1; D.tr=now; return dshow('sad','어라? 여기에는 별빵이 없네요. 다른 곳도 한 번 찾아보아요!'); }
+  if(k==='m'){ D.state=3; D.star=1; return dshow('happy','우와, 별빵이다! 반짝반짝 별빵을 찾았어요! 도와줘서 고마워요!'); }
+  if(k==='f'){ D.state=4; return dshow('normal','오늘은 여기까지! 같이 찾아줘서 고마워요. 다음에 또 놀러 와요!'); }
+}
+addEventListener('keydown',e=>{ const k=e.key.toLowerCase();
+  if(k==='h'){$('help').classList.toggle('hide');return}
+  if(mode==='demo') demoKey(k);
+});
+window.moka={expr,say,render};
+
+// ---------- 화면 맞춤 ----------
+const stage=$('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s}) translate(-50%,-50%)`}
+addEventListener('resize',fit); fit();
+poll();
+// 안내: 처음 10초만 보이고 사라짐 (H로 다시 열기)
+$('help').classList.remove('hide'); setTimeout(()=>$('help').classList.add('hide'),10000);
+}
+</script>
+</body>
+</html>
