@@ -165,7 +165,8 @@ void Show(int state, int table_checked, int star_found,
         printf("화면 정보 저장 실패\n");
         exit(1);
     }
-    /* 엔딩에서는 이 파일의 문장을 모카의 이야기로 보여주면 된다. */
+    /* 7번째 줄은 완성 동화 파일 이름. 동화 내용은 파일로만 남긴다.
+     * 화면은 이 파일을 읽지 않고 6번째 줄(별빵 발견)로 마지막 문장을 고른다. */
     if (state == SUCCESS || state == FINISH) {
         WriteLine(fp, story_file);
         WriteLine(fp, "\n");
