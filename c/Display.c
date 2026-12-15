@@ -14,6 +14,7 @@
 #include <wiringPi.h>
 #include "common.h"
 
+static char directory[4096];
 static pid_t viewer = -1;
 static int lock_fd = -1;
 
@@ -47,10 +48,10 @@ static void StopPicture(void)
 
 static void Picture(const char *name)
 {
-    char file[128];
+    char file[4160];
     int status;
     pid_t parent = getpid();
-    snprintf(file, sizeof(file), "lcd/%s.png", name);
+    snprintf(file, sizeof(file), "%s/lcd/%s.jpg", directory, name);
     StopPicture();
     viewer = fork();
     if (viewer < 0) { perror("LCD fork"); exit(1); }
@@ -59,7 +60,7 @@ static void Picture(const char *name)
         if (prctl(PR_SET_PDEATHSIG, SIGTERM) < 0 || getppid() != parent)
             _exit(1);
         execl("/usr/bin/fbi", "fbi", "-T", "1", "-d", "/dev/fb0",
-              "-a", "--noverbose", "--nointeractive", "-t", "86400",
+              "-a", "--noverbose", "--nointeractive", "--noonce", "-t", "3600",
               file, (char *)NULL);
         perror("LCD fbi 실행");
         _exit(1);
@@ -76,14 +77,15 @@ void InitDisplay(void)
 {
     const char *names[] = {"wait", "intro", "search", "sad", "search_again",
                           "success", "finish", "end_success", "end_finish"};
-    char file[128];
+    char file[4160];
     int i;
+    if (getcwd(directory, sizeof(directory)) == NULL) { perror("LCD 경로"); exit(1); }
     if (access("/usr/bin/fbi", X_OK) || access("/dev/fb0", W_OK)) {
         fprintf(stderr, "fbi와 LCD 접근 권한을 확인하세요. sudo로 실행하세요.\n");
         exit(1);
     }
     for (i = 0; i < 9; i++) {
-        snprintf(file, sizeof(file), "lcd/%s.png", names[i]);
+        snprintf(file, sizeof(file), "%s/lcd/%s.jpg", directory, names[i]);
         if (access(file, R_OK)) { perror(file); exit(1); }
     }
     /* 두 LCD 프로그램이 동시에 화면을 바꾸지 않도록 한다. */

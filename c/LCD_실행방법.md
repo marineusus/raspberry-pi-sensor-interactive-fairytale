@@ -1,7 +1,7 @@
 # 5인치 DSI LCD 직접 출력
 
 브라우저와 웹 서버 없이 C가 `fbi`를 실행하여 `/dev/fb0`에 정지 화면을 표시한다.
-기존 HTML 파일은 수정하지 않았다. LCD용 그림은 기존 화면을 800×480 PNG로 내보냈으며,
+기존 HTML 파일은 수정하지 않았다. LCD용 그림은 기존 화면을 800×480 JPG로 내보냈으며,
 모카 표정과 한글 대사가 이미지 안에 포함되어 있다. 실행 시 폰트 다운로드는 없다.
 
 ## 옮길 파일과 실행
@@ -46,17 +46,17 @@ LCD_OUTPUT은 Makefile의 bakery_lcd 대상에만 적용된다. 기존 `make`/`.
 
 | 그림 | 상황 |
 |---|---|
-| wait.png | 시작·노크 대기 |
-| intro.png | 입장 인사 |
-| search.png | 탐색 안내 |
-| sad.png | 식탁보 반응 |
-| search_again.png | 식탁보 반응 후 탐색 안내 |
-| success.png | 별빵 발견 |
-| finish.png | Func 1 마무리 |
-| end_success.png | 성공 끝 화면 |
-| end_finish.png | 미발견 끝 화면 |
+| wait.jpg | 시작·노크 대기 |
+| intro.jpg | 입장 인사 |
+| search.jpg | 탐색 안내 |
+| sad.jpg | 식탁보 반응 |
+| search_again.jpg | 식탁보 반응 후 탐색 안내 |
+| success.jpg | 별빵 발견 |
+| finish.jpg | Func 1 마무리 |
+| end_success.jpg | 성공 끝 화면 |
+| end_finish.jpg | 미발견 끝 화면 |
 
-대사가 이미지를 구성하므로, C 대사를 바꾸면 대응하는 PNG도 다시 내보내야 한다.
+대사가 이미지를 구성하므로, C 대사를 바꾸면 대응하는 JPG도 다시 내보내야 한다.
 글자 타이핑, 모카 움직임, 부드러운 전환 효과는 사용하지 않는다.
 장면 교체 때는 앞선 fbi 하나를 종료하고 다음 그림의 fbi를 실행한다.
 따라서 완전한 무깜빡임이나 즉시 전환을 보장하지 않는다. 시작 실패 확인에 약 100ms가 걸린다.
@@ -71,7 +71,9 @@ LCD 빌드는 가상 GPIO를 연결하여 ARM64 Linux 대상으로 경고를 오
 그림이 안 뜨면 SSH에 출력되는 fbi 오류를 확인하고 다음으로 시작 그림만 시험한다.
 
 ```sh
-sudo fbi -T 1 -d /dev/fb0 -a --noverbose lcd/wait.png
+sudo fbi -T 1 -d /dev/fb0 -a --noverbose lcd/wait.jpg
 ```
 
 fbi 옵션 참고: [Debian fbi 매뉴얼](https://manpages.debian.org/unstable/fbi/fbi.1.en.html).
+
+추가 수정: 그림 경로를 절대 경로로 전달하고, JPG를 사용한다. fbi 키보드 입력과 1회 종료는 끄고 대기 간격은 3600초로 지정한다. 실제 장치 재검증은 필요하다.
