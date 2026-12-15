@@ -56,23 +56,35 @@ C가 모든 판단을 하고, 화면은 C가 쓴 `state.txt`만 읽어서 표시
 
 ## 실행 (Raspberry Pi)
 
+각 터미널에서 저장소 최상위 폴더로 이동한 뒤 실행합니다.
+
+터미널 1 — 로컬 웹 서버를 실행하고 켜 둡니다.
+
 ```sh
-# 1) C 프로그램
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+터미널 2 — C 프로그램을 실행합니다.
+
+```sh
 cd c
 make
 ./bakery log01.txt story01.txt
-
-# 2) 화면 (다른 터미널, 전체 화면)
-chromium-browser --kiosk --allow-file-access-from-files "$(pwd)/../frontend/index.html"
 ```
 
-화면은 같은 폴더의 `state.txt`를 먼저 찾고, 없으면 `../c/state.txt`를 읽습니다.
-`--allow-file-access-from-files` 옵션이 없으면 브라우저가 파일을 읽지 못해 시연 모드로 동작합니다.
+터미널 3 — 브라우저를 전체 화면으로 엽니다.
+
+```sh
+chromium-browser --kiosk http://127.0.0.1:8000/frontend/index.html
+```
+
+화면은 같은 폴더의 `state.txt`를 먼저 찾고, 없으면 `../c/state.txt`를 읽습니다. 위 구조에서는 `/c/state.txt`에 연결됩니다.
+HTML 파일을 직접 열지 않고 HTTP 주소로 접속합니다. 웹 서버는 `frontend/`가 아닌 저장소 최상위 폴더에서 실행해야 화면과 C의 상태 파일을 함께 제공할 수 있습니다. 인터넷 연결은 필요하지 않습니다.
 센서 배선·빌드·확인 방법은 [c/README.md](c/README.md)를 참고하세요.
 
 ## 시연 모드 (C 없이 화면만 확인)
 
-`frontend/index.html`을 브라우저로 열면 `state.txt`가 없을 때 키보드로 C와 같은 흐름을 흉내 냅니다.
+위 HTTP 주소로 화면을 열었을 때 `state.txt`가 없으면 키보드로 C와 같은 흐름을 흉내 냅니다.
 
 | 키 | 동작 |
 |---|---|
