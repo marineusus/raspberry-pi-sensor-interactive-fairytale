@@ -17,9 +17,11 @@
 static char directory[4096];
 static pid_t viewer = -1;
 static int lock_fd = -1;
+static int keep_end = 0;
 
 static void DisplayError(int status)
 {
+    if (WIFEXITED(status) && WEXITSTATUS(status) == 0) return;
     if (WIFEXITED(status))
         fprintf(stderr, "fbi 종료 코드: %d\n", WEXITSTATUS(status));
     else if (WIFSIGNALED(status))
@@ -28,9 +30,12 @@ static void DisplayError(int status)
     exit(1);
 }
 
-/* 이 프로그램이 띄운 fbi 하나만 종료한다. */
+/* 장면을 교체하기 전에 기존 fbi를 종료한다. (실습에서 수정한 방식 유지) */
 static void StopPicture(void)
 {
+    system("pkill -TERM -x fbi");
+    delay(200);
+    system("pkill -KILL -x fbi");
     int i;
     if (viewer <= 0) return;
     kill(viewer, SIGTERM);
@@ -46,6 +51,12 @@ static void StopPicture(void)
     viewer = -1;
 }
 
+/* 정상 엔딩에서는 마지막 그림을 남기고 C 프로그램만 종료한다. */
+static void CleanupDisplay(void)
+{
+    if (!keep_end) StopPicture();
+}
+
 static void Picture(const char *name)
 {
     char file[4160];
@@ -56,9 +67,20 @@ static void Picture(const char *name)
     viewer = fork();
     if (viewer < 0) { perror("LCD fork"); exit(1); }
     if (viewer == 0) {
-        /* Ctrl+C 등으로 본 프로그램이 끝나면 fbi도 함께 종료한다. */
-        if (prctl(PR_SET_PDEATHSIG, SIGTERM) < 0 || getppid() != parent)
-            _exit(1);
+        if (keep_end) {
+            int null_fd;
+            /* 마지막 그림은 별도 세션에서 유지한다. */
+            if (setsid() < 0) { perror("LCD 세션"); _exit(1); }
+            null_fd = open("/dev/null", O_RDWR);
+            if (null_fd < 0) { perror("LCD 입력"); _exit(1); }
+            if (dup2(null_fd, STDIN_FILENO) < 0 ||
+                dup2(null_fd, STDOUT_FILENO) < 0) _exit(1);
+            if (null_fd > STDERR_FILENO) close(null_fd);
+        } else {
+            /* 진행 중에는 C 프로그램이 끝나면 뷰어도 종료한다. */
+            if (prctl(PR_SET_PDEATHSIG, SIGTERM) < 0 || getppid() != parent)
+                _exit(1);
+        }
         execl("/usr/bin/fbi", "fbi", "-T", "1", "-d", "/dev/fb0",
               "-a", "--noverbose", "--nointeractive", "--noonce", "-t", "3600",
               file, (char *)NULL);
@@ -94,7 +116,7 @@ void InitDisplay(void)
         fprintf(stderr, "LCD 프로그램이 이미 실행 중이거나 잠금 파일을 열 수 없습니다.\n");
         exit(1);
     }
-    atexit(StopPicture);
+    atexit(CleanupDisplay);
 }
 
 void DisplayScene(int state, const char *face, const char *text)
@@ -119,13 +141,10 @@ void CheckDisplay(void)
 
 void FinishDisplay(int star_found)
 {
-    delay(7000);
+    delay(5000);
+    keep_end = 1;
     Picture(star_found ? "end_success" : "end_finish");
-    printf("끝 화면을 표시합니다. 다음 체험 전 Ctrl+C를 누르고 새 이름으로 실행하세요.\n");
-    fflush(stdout);
-    /* 화면을 유지한다. 센서를 읽거나 state.txt를 다시 쓰지 않는다. */
-    for (;;) {
-        CheckDisplay();
-        delay(100);
-    }
+    printf("끝 화면을 표시했습니다. 동화 저장을 마치고 체험을 종료합니다.\n");
+    /* main으로 돌아가 C 프로그램을 종료한다. 마지막 그림만 유지한다.
+     * 다음 실행의 첫 Picture()에서 기존 뷰어를 종료하고 시작 그림으로 바꾼다. */
 }
