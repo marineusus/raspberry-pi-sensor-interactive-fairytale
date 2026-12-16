@@ -32,7 +32,7 @@ c/                  최종 C 소스·헤더·Makefile
 submission/         실행에 필요한 18개 파일만 담은 소스 ZIP
 examples/real_pi/   실제 로그·완성 동화 예시
 frontend/           초기 HTML 화면과 이미지 제작 자료 (최종 LCD 실행에는 불필요)
-docs/               기존 화면 캡처
+docs/               화면 캡처와 README용 PNG 원본 미리보기
 ```
 
 센서·Func 1 → C의 상태 판단 → JPG 화면 전환 + 행동 로그·동화 저장 순서로 동작합니다.
@@ -49,11 +49,13 @@ docs/               기존 화면 캡처
 C 프로그램은 터미널로 복귀하며 끝 그림은 유지합니다. 다음 실행에서 새 시작 그림으로 바뀝니다.
 정상 마무리는 Func 1을 사용합니다. Ctrl+C는 정상 엔딩이 아니므로 완성 동화가 없을 수 있습니다.
 
-![시작 화면](c/lcd/wait.jpg)
+아래는 장면 제작에 사용한 PNG 원본 미리보기입니다. 실제 LCD 실행에는 `c/lcd/`의 JPG를 사용합니다.
+
+![시작 화면](docs/lcd-preview/wait.png)
 
 | 입장 | 탐색 | 발견 | 끝 |
 |---|---|---|---|
-| ![](c/lcd/intro.jpg) | ![](c/lcd/sad.jpg) | ![](c/lcd/success.jpg) | ![](c/lcd/end_success.jpg) |
+| ![](docs/lcd-preview/intro.png) | ![](docs/lcd-preview/sad.png) | ![](docs/lcd-preview/success.png) | ![](docs/lcd-preview/end_success.png) |
 
 ## 실제 결과와 확인 범위
 
