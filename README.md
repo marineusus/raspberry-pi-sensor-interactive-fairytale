@@ -23,7 +23,6 @@ sudo ./bakery_lcd log18.txt story18.txt
 - [실제 Pi에서 생성한 성공·미발견 결과](examples/real_pi/)
 - [검증 내용과 범위](c/검증기록.txt)
 - [개발 회고](docs/DEVELOPMENT_RETROSPECTIVE.md)
-- [포트폴리오 정리](docs/PORTFOLIO.md)
 - [시연 영상 (YouTube)](https://www.youtube.com/watch?v=mKrs_rOQTf0)
 
 ## 구성
@@ -34,7 +33,7 @@ c/                  최종 C 소스·헤더·Makefile
 submission/         실행에 필요한 18개 파일만 담은 소스 ZIP
 examples/real_pi/   실제 로그·완성 동화 예시
 frontend/           초기 HTML 화면과 이미지 제작 자료 (최종 LCD 실행에는 불필요)
-docs/               개발 회고·포트폴리오·실물 사진·장면 미리보기
+docs/               개발 회고·실물 사진·장면 미리보기
 ```
 
 센서·Func 1 → C의 상태 판단 → JPG 화면 전환 + 행동 로그·동화 저장 순서로 동작합니다.
@@ -79,7 +78,6 @@ LCD용 C 소스 5개는 ARM64 Linux 대상으로 `-Wall -Werror` 컴파일을 �
 준비했던 애니메이션을 최종 장치에 적용하지 못한 아쉬움과, 실제 행동과 일부 대사 표현이 다른 점도 기록했습니다.
 
 - [상세 개발 회고 — 기획·시도·문제 해결·남은 과제](docs/DEVELOPMENT_RETROSPECTIVE.md)
-- [포트폴리오 정리 — 구조·구현 판단·실물 결과·검증 근거](docs/PORTFOLIO.md)
 
 ### 실제 제작 모습
 
