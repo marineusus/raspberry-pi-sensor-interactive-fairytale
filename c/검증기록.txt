@@ -1,92 +1,44 @@
-수업 방식 반영 버전 — 입장 노크 + Func 1 마무리 검증
+최종 제출 소스 검증 기록
 
-현재 흐름: 노크로 입장 → 자유 탐색 → 별빵 발견 또는 Func 1로 마무리 → 동화 저장.
-입장 이후의 노크는 진행·행동 기록에 반영하지 않는다. 놀이 마무리는 Func 1만 담당한다.
+사용자가 Raspberry Pi에서 가져온 최종 C/H/Makefile은 변경 없이 복사했다.
+JPG 9장은 이전 전달본이며 800×480 JPEG 형식과 Display.c의 요구 파일 이름을 확인했다.
+소스 ZIP의 18개 항목이 저장소 c/의 대응 파일과 바이트 단위로 동일하고 압축 손상이 없음을 확인했다.
 
-파일: main.c / Sensor.c / Record.c / common.h / Makefile / 원본 OutputCtrl.c/.h
-PC 컴파일: Zig C, -std=c11 -Wall -Wextra -Werror, 원본 OutputCtrl.c + 가상 GPIO — 통과.
-Linux AArch64 교차 빌드: 같은 소스와 가상 GPIO로 컴파일·링크 — 통과.
+실제 결과 파일: examples/real_pi/log16.txt, story16.txt, log17.txt, story17.txt
+성공 회차 1→2→3, 미발견 회차 1→4 및 각 동화 내용을 확인했다.
 
-기존 제어 로직의 PC 동작 시험 22개 통과:
-1 입장 후 바로 발견: 식탁보 문장 생략
-2 식탁보 반복 탐색 후 발견: 순서와 반복 문장 반영
-3 탐색 중 다시 노크한 뒤 별빵 발견: 노크로 종료되지 않고 성공
-4 식탁보 확인 후 다시 노크한 뒤 발견: 기존 탐색 기록 유지
-5 조도 감지 상태 유지 시 중복 기록 없음
-6 시작부터 감지 중인 자석은 해제 후 재감지해야 발견
-7 입장 전 조도·자석 행동은 무시
-8 여러 입력이 같은 읽기에서 겹치면 식탁보 기록 후 발견 우선
-9 두 체험의 로그와 완성 동화 보관
-10 이미 있는 로그를 지정하면 거부하고 이전 내용 유지
-11 이미 있는 완성 동화를 지정하면 거부하고 이전 내용 유지
-12 실행 인자가 없으면 사용법 표시 후 종료
-13 로그와 동화가 같은 파일 이름이면 거부
-14 state.txt 같은 내부 파일 이름을 출력으로 지정하면 거부
-15 출력 이름에 경로를 포함하면 거부
-16 별빵 없이 다시 노크해도 탐색 상태 유지, 완성 동화는 생성하지 않음
-17 Func 1로 탐색 마무리: 다정한 엔딩과 동화 저장
-18 식탁보 탐색 후 Func 1로 마무리: 실제 순서를 동화에 반영
-19 모카의 인사 중 Func 1로 마무리 가능
-20 입장 전 Func 1 누름은 이야기 종료로 처리하지 않음
-21 시작부터 누른 Func 1은 뗐다 다시 눌러야 마무리
-22 Func 1과 별빵 발견이 같은 읽기에 발생하면 성공을 우선
+PC 점검:
+- 실제 main.c, Sensor.c, Record.c, OutputCtrl.c를 가상 GPIO와 LCD 호출 기록 모형에 연결하여 아래 28개 시험 통과.
+- 성공·마무리 각 회차에서 LCD 초기화, 초기 장면, 마지막 FinishDisplay 인자를 확인.
+- main.c, Sensor.c, Record.c, Display.c, OutputCtrl.c를 ARM64 Linux 대상으로 -Wall -Werror 컴파일.
+- 실행 모형은 실제 fbi·센서·LCD를 구동한 시험이 아니다. 이번 정리에서 실제 Pi 재실행은 하지 않았다.
+- 검증용 모형·컴파일 산출물은 제출용 ZIP에 포함하지 않았다.
 
-16번 시험은 시험용 시계의 상한에서 강제 정지하여 탐색 유지 상태를 확인했다.
-실제 프로그램에는 이 시험용 시간 제한이 없다.
-
-행동 번호·순서, 동화 문장 순서, 미사용 장소 생략, 작업 동화와 완성 동화 일치,
-state.txt의 8줄 형식·END·성공/마무리 결과·탐색 여부·완성 파일 이름을 확인했다.
-가상 GPIO는 원본 OutputCtrl.c의 출력 래치·입력 그룹·스위치 줄 선택을 반영한다.
-Func 1과 외부 노크 센서를 같은 GPIO에서 구분해 읽는 경로를 검증했다.
-
-초기 PC 검증 당시 미확인 항목 (아래 최신 실습 기록 참고):
-- 실제 Raspberry Pi에서 실제 WiringPi와 연결한 make/gcc 빌드 및 실행
-- 실제 센서 배선·감지 시 0/1 값·감도·신호 길이와 조도 중복 방지 시간
-- 실제 보드의 Func 1 읽기·풀업 설정·센서 그룹 전환 동작
-- HTML/CSS/JS 화면 구현 및 state.txt 동시 읽기 연동
-
-가상 입력 및 교차 빌드는 실물 동작 검증을 대신하지 않는다.
-시험용 가상 GPIO 코드는 ZIP에 포함하지 않았다.
-
-사용자 안내 대사 수정:
-- 화면 대사와 저장되는 동화 문장을 다듬고, 놀이 마무리는 다정한 인사로 표현.
-- 화면의 동화 저장 안내 문구 삭제. 자동 동화 저장은 유지.
-- 수정한 소스를 -std=c11 -Wall -Wextra -Werror로 재컴파일하여 통과.
-
-2026-12-15 모카의 엔딩 이야기 문구 수정:
-- 저장 동화에서 티노 이름을 빼고 모카가 사용자와 함께한 일을 들려주는 말투로 변경.
-- "오늘 있었던 일을 들려줄게요!"로 시작하고 "또 놀러 와요! 안녕~"로 마무리.
-- 실제 식탁보 탐색을 했을 때만 해당 문장을 넣고, 반복 탐색에는 꼼꼼하게 찾았다는 문장 추가.
-- 성공과 Func 1 마무리에 서로 다른 결과 문장 사용.
-- 탐색 중 대사: "어라? 여기에는 별빵이 없네요. 다른 곳도 한 번 찾아보아요!"
-- 프론트엔드 파일은 수정하지 않음. state.txt의 8줄 형식·상태 번호·동화 파일명 전달 유지.
-- 수정본을 PC에서 -std=c11 -Wall -Wextra -Werror로 재컴파일하고 위 22개 항목 재검증: 모두 통과.
-- 이번 문구 수정 후 Linux AArch64 교차 빌드는 다시 실행하지 않음. 실제 보드·화면 연동 검증은 여전히 필요.
-
-2026-12-15 실습 센서값 반영·입력 안정화:
-- 사용자가 C0 노크 / C1 조도 / C2 자석 연결과 원시 0/1 값 변화를 확인함.
-- 당시 감지 기준: 노크 0, 조도 밝음 0·어두움 1, 자석 0. 이후 자석 기준은 아래 후속 기록에서 반전함.
-- 조도·자석·Func 1은 값이 바뀐 뒤 50ms 유지되면 감지·해제를 인정함.
-- 노크는 짧은 신호를 바로 읽고 main.c에서 첫 입장만 처리함.
-- 기존 조도 300ms 중복 감지 간격과 발견/마무리 동시 감지 시 발견 우선은 유지함.
-- delay로 센서 읽기를 멈추지 않고 millis로 안정 시간을 확인함.
-- 수정본 PC 빌드: -std=c11 -Wall -Wextra -Werror 통과.
-- 기존 22항목 + 아래 추가 6항목 = 총 28항목 통과.
-  1. 20ms 조도 잡음에는 식탁보 문장을 기록하지 않음.
-  2. 600ms 동안 40ms마다 바뀌는 조도 신호는 무시하고 안정 후 한 번만 기록함.
-  3. 20ms 자석 잡음에는 성공하지 않고, 이후 실제 안정된 감지에서 성공함.
-  4. 시작부터 붙인 자석에서 짧은 해제 잡음은 재무장으로 보지 않음.
-  5. 20ms Func 1 잡음에는 종료하지 않음.
-  6. Func 1이 흔들리다가 안정된 뒤 한 번만 종료함.
-- 동시 입력 시험은 조도·자석·버튼이 유효한 길이로 유지되는 조건에서 확인함.
-- 사용자는 변경 전 소스의 실제 Raspberry Pi make 빌드와 fbi를 통한 DSI LCD 그림 출력도 확인함.
-- 이번 안정화 수정본의 실제 보드 동작·임계 시간 적절성·Func 1은 아직 추가 시험 필요.
-- 이번 수정에서 프론트엔드, 동화 대사, state.txt 8줄 형식은 바꾸지 않음.
-- LCD에서 자동으로 장면을 바꾸는 C-fbi 연동은 이번 수정에 포함하지 않음.
-
-자석 감지 기준 후속 조정:
-- 사용자의 실제 동작 확인 후 요청에 따라 MAGNET_ACTIVE를 0에서 1로 변경.
-- 현재 자석 1=감지, 0=미감지. 노크·조도는 기존 0 감지 유지.
-- 50ms 안정 확인, 입력 그룹, 상태 번호와 동화 문장은 변경하지 않음.
-- 자석 1 감지·0 미감지의 가상 입력으로 엄격한 경고 옵션 빌드와 28항목 재검증 통과.
-- 사용자가 이전 자석 기준의 보드 실행에서 입장·식탁보 반응·성공·동화 저장까지 진행한 캡처를 제공함. 이번 기준 반전 후 실제 자석 동작은 재시험 필요.
+PASS direct: [1, 3], LCD calls correct
+PASS repeat: [1, 2, 2, 3], LCD calls correct
+PASS knock_then_find: [1, 3], LCD calls correct
+PASS table_knock_find: [1, 2, 3], LCD calls correct
+PASS held: [1, 2, 3], LCD calls correct
+PASS startup: [1, 3], LCD calls correct
+PASS before_entry: [1, 3], LCD calls correct
+PASS simultaneous: [1, 2, 3], LCD calls correct
+PASS finish_only: [1, 4], LCD calls correct
+PASS finish_after_table: [1, 2, 4], LCD calls correct
+PASS finish_intro: [1, 4], LCD calls correct
+PASS finish_before_entry: [1, 3], LCD calls correct
+PASS finish_held_start: [1, 4], LCD calls correct
+PASS finish_and_found: [1, 3], LCD calls correct
+PASS light_short_glitch: [1, 3], LCD calls correct
+PASS light_bounce_hold: [1, 2, 3], LCD calls correct
+PASS magnet_short_glitch: [1, 3], LCD calls correct
+PASS magnet_release_bounce: [1, 3], LCD calls correct
+PASS finish_short_glitch: [1, 3], LCD calls correct
+PASS finish_bounce_hold: [1, 4], LCD calls correct
+PASS separate_sessions
+PASS existing_log_preserved
+PASS existing_story_preserved
+PASS missing_arguments
+PASS same_names
+PASS reserved_name
+PASS path_argument
+PASS later_knock_without_star_keeps_searching
